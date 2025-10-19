@@ -23,3 +23,13 @@
 //
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
+
+Cypress.Commands.add('login', () => {
+    cy.get("input[name='email']").type("user@react.test");
+    cy.get("input[name='password']").type("password");
+    cy.get("button").click();
+    cy.on("window:alert", (text) => {
+        expect(text).to.contains("welcome");
+    });
+    cy.url().should("eq", "http://localhost:3000/dashboard");
+});

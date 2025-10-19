@@ -2,57 +2,70 @@ describe("Dashboard Page Test Cases", () => {
     beforeEach(() => {
         cy.visit("http://localhost:3000");
     });
+
     it("Do Login With Correct Values", () => {
-        const email = cy.get("input[name='email']");
-        email.type("user@react.test");
-
-        const password = cy.get("input[name='password']");
-        password.type("password");
-
-        const button = cy.get("button");
-        button.click();
-
-        cy.on("window:alert", (text) => {
-            expect(text).to.contains("welcome");
-        });
-
-        cy.url().should("eq", "http://localhost:3000/dashboard");
+        cy.login();
     });
 
     it("Found No Post for the First Time", () => {
-        cy.get("input[name='email']").type("user@react.test");
-        cy.get("input[name='password']").type("password");
-        cy.get("button").click();
-
-        cy.on("window:alert", (text) => {
-            expect(text).to.contains("welcome");
-        });
-
-        cy.url().should("eq", "http://localhost:3000/dashboard");
-
+        cy.login();
         cy.contains("Found 0 photos");
     });
 
     it('Contains Image url and description input, and publish button', () => {
+        cy.login();
+
         //check image
-        const image = cy.get("name(name='image)");
-        image.should('visible');
-        image.should('have.attr', 'type', 'url');
-        image.should('have.attr', 'required', 'required');
-        image.should('have.attr', 'placeholder', 'image URL');
+        cy.get("input[name='image']")
+            .should('be.visible')
+            .and('have.attr', 'type', 'url')
+            .and('have.attr', 'required', 'required')
+            .and('have.attr', 'placeholder', 'Image URL');
 
         //check description
-        const description = cy.get("name(name='desc)");
-        description.should("visible");
-        description.should("have.attr", "type", "text");
-        description.should("have.attr", "required", "required");
-        description.should("have.attr", "placeholder", "What's on your mind?");
+        cy.get("input[name='desc']")
+            .should("be.visible")
+            .and("have.attr", "type", "text")
+            .and("have.attr", "required", "required")
+            .and("have.attr", "placeholder", "What's on your mind?");
 
         //check publish button
-        const button = cy.get("button");
-        button.should('visible');
-        button.contains('Publis!')
-        button.should('have.css', 'background-color', 'rgb(79, 70, 229)');
-        button.should('have.css', 'color', 'rgb(255, 255, 255)');
+        cy.get("button")
+            .should('be.visible')
+            .contains('Publis')
+            .should('have.css', 'background-color', 'rgb(79, 70, 229)')
+            .and('have.css', 'color', 'rgb(255, 255, 255)');
+    });
+
+    it("Upload Some Photos", () => {
+        const photos = [
+            {
+                imageValue:
+                "https://images.unsplash.com/photo-1657030391597-a02cad4ec92c?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxlZGl0b3JpYWwtZmVlZHw0fHx8ZW58MHx8fHw%3D&auto=format&fit=crop&w=500&q=60",
+                descriptionValue: "Image 1: Lorem Ipsum",
+            },
+            {
+                imageValue:
+                "https://images.unsplash.com/photo-1657028310103-f53dd49a856a?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxlZGl0b3JpYWwtZmVlZHw5fHx8ZW58MHx8fHw%3D&auto=format&fit=crop&w=500&q=60",
+                descriptionValue: "Image 2: Lorem Ipsum",
+            },
+        ];
+
+        photos.forEach(({ imageValue, descriptionValue }) => {
+            const image = cy.get("input [name='image']");
+            image.type(imageValue);
+
+            const description = cy.get("input [name='desc']");
+            description.type(descriptionValue);
+
+            const button = cy.get("button");
+            button.click();
+
+        //check uploaded image is exist
+        cy.get("img").should("have.attr", "src", imageValue);
+        cy.contains(descriptionValue);
+        });
+
+        cy.contains ('found ${photos, lenght} photos');
     });
 });
