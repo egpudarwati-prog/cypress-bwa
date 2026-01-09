@@ -12,10 +12,10 @@ describe("Dashboard Page Test Cases", () => {
         cy.contains("Found 0 photos");
     });
 
-    it('Contains Image url and description input, and publish button', () => {
+    it("Contains Image url and description input, and publish button", () => {
         cy.login();
 
-        //check image
+        //check images
         cy.get("input[name='image']")
             .should('be.visible')
             .and('have.attr', 'type', 'url')
@@ -32,12 +32,19 @@ describe("Dashboard Page Test Cases", () => {
         //check publish button
         cy.get("button")
             .should('be.visible')
-            .contains('Publis')
+            .contains('Publish')  
             .should('have.css', 'background-color', 'rgb(79, 70, 229)')
             .and('have.css', 'color', 'rgb(255, 255, 255)');
     });
 
     it("Upload Some Photos", () => {
+        cy.login();
+        
+        // Setup alert stub once before the loop
+        cy.window().then((win) => {
+            cy.stub(win, 'alert').as('alertStub');
+        });
+        
         const photos = [
             {
                 imageValue:
@@ -52,20 +59,31 @@ describe("Dashboard Page Test Cases", () => {
         ];
 
         photos.forEach(({ imageValue, descriptionValue }) => {
-            const image = cy.get("input [name='image']");
-            image.type(imageValue);
+            cy.get("input[name='image']")
+                .should('be.visible')
+                .clear()
+                .type(imageValue);
 
-            const description = cy.get("input [name='desc']");
-            description.type(descriptionValue);
+            cy.get("input[name='desc']")
+                .should('be.visible')
+                .clear()
+                .type(descriptionValue);
 
-            const button = cy.get("button");
-            button.click();
+            cy.get("button")
+                .should('be.visible')
+                .click();
 
-        //check uploaded image is exist
-        cy.get("img").should("have.attr", "src", imageValue);
-        cy.contains(descriptionValue);
+            // Verify alert for each publis
+            cy.get('@alertStub').should('have.been.calledWith', 'published!');
+
+            // Wait for upload to complete
+            cy.wait(500);
+
+            //check uploaded image is exist
+            cy.get("img").should("have.attr", "src", imageValue);
+            cy.contains(descriptionValue);
         });
 
-        cy.contains ('found ${photos, lenght} photos');
+        cy.contains(`Found ${photos.length} photos`);
     });
 });
